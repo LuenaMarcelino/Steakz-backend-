@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(py -c ' *)",
+      "Bash(ls \"C:/Users/Lua/.claude/projects/c--MIS-code-2026-Steakz-MIS-backend/memory/\" 2>/dev/null && echo \"exists\" || echo \"empty or missing\")",
+      "Read(//c/Users/Lua/.claude/projects/c--MIS-code-2026-Steakz-MIS-backend/memory/**)",
+      "Bash(npm install *)",
+      "Bash(npm run *)",
+      "Bash(npm install)",
+      "Bash(ls \"c:\\\\MIS code-2026\\\\Steakz MIS\\\\frontend\")",
+      "Read(//c/MIS code-2026/Steakz MIS/frontend/**)"
+    ],
+    "additionalDirectories": [
+      "c:\\MIS code-2026\\Steakz MIS\\frontend"
+    ]
+  }
+}

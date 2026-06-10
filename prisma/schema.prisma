@@ -1,0 +1,126 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  GUEST
+  CUSTOMER
+  CHEF
+  CASHIER_WAITER
+  BRANCH_MANAGER
+  HQ_MANAGER
+  ADMIN
+}
+
+enum OrderStatus {
+  PENDING
+  IN_PREPARATION
+  READY
+  DELIVERED
+  PAID
+}
+
+enum ReservationStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+model Branch {
+  id           Int           @id @default(autoincrement())
+  name         String
+  city         String
+  address      String
+  phone        String
+  isActive     Boolean       @default(true)
+  createdAt    DateTime      @default(now())
+  users        User[]
+  orders       Order[]
+  inventory    Inventory[]
+  reservations Reservation[]
+}
+
+model User {
+  id           Int           @id @default(autoincrement())
+  name         String
+  email        String        @unique
+  passwordHash String
+  role         Role          @default(CUSTOMER)
+  branchId     Int?
+  createdAt    DateTime      @default(now())
+  branch       Branch?       @relation(fields: [branchId], references: [id])
+  orders       Order[]
+  reservations Reservation[]
+  reviews      Review[]
+}
+
+model MenuItem {
+  id          Int         @id @default(autoincrement())
+  name        String
+  description String?
+  price       Decimal     @db.Decimal(10, 2)
+  category    String
+  isAvailable Boolean     @default(true)
+  orderItems  OrderItem[]
+}
+
+model Order {
+  id          Int         @id @default(autoincrement())
+  branchId    Int
+  customerId  Int?
+  status      OrderStatus @default(PENDING)
+  totalAmount Decimal     @db.Decimal(10, 2)
+  createdAt   DateTime    @default(now())
+  branch      Branch      @relation(fields: [branchId], references: [id])
+  customer    User?       @relation(fields: [customerId], references: [id])
+  items       OrderItem[]
+}
+
+model OrderItem {
+  id         Int      @id @default(autoincrement())
+  orderId    Int
+  menuItemId Int
+  quantity   Int
+  unitPrice  Decimal  @db.Decimal(10, 2)
+  order      Order    @relation(fields: [orderId], references: [id])
+  menuItem   MenuItem @relation(fields: [menuItemId], references: [id])
+}
+
+model Inventory {
+  id                Int    @id @default(autoincrement())
+  branchId          Int
+  itemName          String
+  category          String
+  quantity          Float
+  unit              String
+  lowStockThreshold Float
+  branch            Branch @relation(fields: [branchId], references: [id])
+}
+
+model Reservation {
+  id              Int               @id @default(autoincrement())
+  branchId        Int
+  customerId      Int
+  date            DateTime
+  time            String
+  partySize       Int
+  notes           String?
+  status          ReservationStatus @default(PENDING)
+  createdAt       DateTime          @default(now())
+  branch          Branch            @relation(fields: [branchId], references: [id])
+  customer        User              @relation(fields: [customerId], references: [id])
+}
+
+model Review {
+  id         Int      @id @default(autoincrement())
+  customerId Int
+  rating     Int
+  comment    String?
+  createdAt  DateTime @default(now())
+  customer   User     @relation(fields: [customerId], references: [id])
+}
